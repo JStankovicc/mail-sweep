@@ -1,0 +1,15 @@
+name: mail-sweep
+
+services:
+  ollaya:
+    image: ghcr.io/ollaya-dev/ollaya:latest
+    environment:
+      - OLLAYA_HOST=0.0.0.0:11435
+    ports:
+      - "127.0.0.1:11435:11435"
+    volumes:
+      - ollaya:/home/ollaya/.ollaya
+    restart: "no"
+
+volumes:
+  ollaya:

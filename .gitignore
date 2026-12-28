@@ -1,0 +1,25 @@
+# Binaries and build artifacts
+/mail-sweep
+/inbox-cleanup
+/bin/
+*.exe
+*.test
+*.out
+coverage.*
+
+# Local config and secrets
+config.json
+*.local.json
+.env
+.env.*
+
+# Editor and tool files
+.idea/
+.vscode/
+.cursor/
+.claude/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

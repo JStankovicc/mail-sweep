@@ -1,0 +1,16 @@
+{
+  "imap": {
+    "host": "imap.example.com",
+    "port": 993,
+    "username": "you@example.com",
+    "password": ""
+  },
+  "models": {
+    "subject": "laya:multilingual",
+    "full": "laya:multilingual",
+    "base_url": "http://127.0.0.1:11435"
+  },
+  "criterion": "Drop spam, marketing, promotional newsletters, social alerts, clean automated reports (cron, Wordfence, backup, certbot), and error reports older than 48h. Keep personal and business mail, invoices/bills, orders, activations, verification codes, licenses, account/client settings, and recent (<48h) report errors. | Ukloni spam, reklame, promocije, biltene, čiste automatske izveštaje i greške starije od 48h. Sačuvaj lične i poslovne mejlove, račune/fakture, porudžbine, aktivacije, kodove, licence, podešavanja naloga i sveže greške (<48h).",
+  "subject_keywords": [],
+  "senders": []
+}

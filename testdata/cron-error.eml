@@ -1,0 +1,11 @@
+From: Cron Daemon <root@mail.example.com>
+To: user@example.com
+Subject: Cron <root@mail> /etc/cron.daily
+Date: Sun, 06 Dec 2026 08:00:00 +0100
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+/etc/cron.daily/backup:
+ERROR: rsync failed
+exit status 1

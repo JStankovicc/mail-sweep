@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mail Sweep</title>
+  <style>
+    :root {
+      --bg: #f3efe7;
+      --ink: #221e1a;
+      --muted: #6d645c;
+      --line: #ddd4c8;
+      --paper: #fffdf9;
+      --drop: #9b2c2c;
+      --drop-bg: #fdecec;
+      --keep: #1e6b45;
+      --keep-bg: #e7f3ec;
+      --warn: #8a5a12;
+      --warn-bg: #fdf4e3;
+      --accent: #2f2822;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.45 "Segoe UI", "Helvetica Neue", sans-serif;
+    }
+    main { max-width: 62rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    header h1 {
+      font-family: "Iowan Old Style", Palatino, Georgia, serif;
+      font-weight: 500;
+      font-size: 2rem;
+      margin: 0.15rem 0 0.4rem;
+    }
+    .mark { letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.75rem; color: var(--muted); margin: 0; }
+    p { margin: 0.4rem 0; }
+    .lede { color: var(--muted); font-size: 0.92rem; }
+    section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+      margin-top: 0.95rem;
+    }
+    h2 { font-size: 1.05rem; margin: 0 0 0.6rem; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 0.55rem 0 0.2rem; }
+    input[type="text"], input[type="password"], input[type="number"], textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 0.5rem 0.6rem;
+      font: inherit;
+    }
+    textarea { min-height: 6.5rem; resize: vertical; }
+    .row { display: flex; gap: 0.6rem; align-items: end; }
+    .row > * { flex: 1; }
+    .row button { flex: 0 0 auto; }
+    button, .ghost {
+      border: 0;
+      border-radius: 999px;
+      padding: 0.45rem 0.95rem;
+      font: inherit;
+      background: var(--accent);
+      color: var(--paper);
+      cursor: pointer;
+    }
+    button.secondary, .ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    button.danger {
+      background: var(--drop);
+      color: #fff;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.75rem; }
+    .banner { padding: 0.65rem 0.85rem; border-radius: 8px; margin-top: 0.75rem; font-size: 0.93rem; }
+    .banner.ok { background: var(--keep-bg); color: var(--keep); border: 1px solid #c5e3d2; }
+    .banner.bad { background: var(--drop-bg); color: var(--drop); border: 1px solid #f5c6c6; }
+    .banner.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #f0d7a8; }
+    .status-line { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .dot { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--warn); display: inline-block; flex: 0 0 auto; }
+    .dot.ready { background: var(--keep); }
+    .dot.error { background: var(--drop); }
+    .progress-wrap { margin-top: 0.7rem; }
+    .progress-bar { height: 0.55rem; background: #ece6dc; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s ease; }
+    .phase-text { font-size: 0.88rem; color: var(--muted); margin-top: 0.35rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; margin: 0.9rem 0; }
+    .stat { border: 1px solid var(--line); border-radius: 10px; padding: 0.65rem 0.8rem; background: #fff; }
+    .stat .num { font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
+    .stat .lbl { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat.drop .num { color: var(--drop); }
+    .stat.keep .num { color: var(--keep); }
+    .stat.warn .num { color: var(--warn); }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.7rem 0; }
+    .filter-btn { padding: 0.3rem 0.8rem; font-size: 0.85rem; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+    .filter-btn.active { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+    ul.rules { list-style: none; padding: 0; margin: 0.4rem 0 0.6rem; }
+    ul.rules li { display: flex; justify-content: space-between; gap: 0.6rem; align-items: center; padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
+    ul.rules form { margin: 0; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.65rem; border-bottom: 1px solid #eee7dc; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; background: #faf6f0; }
+    tr:last-child td { border-bottom: 0; }
+    tr.row-drop { background: #fff7f7; }
+    tr.row-warn { background: #fffaf0; }
+    .badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+    .badge.drop { background: var(--drop-bg); color: var(--drop); }
+    .badge.keep { background: var(--keep-bg); color: var(--keep); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .check { display: flex; gap: 0.45rem; align-items: flex-start; color: var(--ink); font-size: 0.92rem; margin-top: 0.7rem; }
+    .check input { margin-top: 0.2rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.95rem; }
+    #booterr:empty, #runerr:empty { display: none; }
+    .hidden { display: none !important; }
+    @media (max-width: 760px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row { flex-direction: column; align-items: stretch; }
+      .row > * { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="mark">Mail Sweep · Laya Multilingual</p>
+    <h1>Clean the inbox</h1>
+    <p class="lede">Removes spam, noise, clean automated reports, and error reports older than 48h. Recent error reports (&lt; 48h) stay in the inbox.</p>
+  </header>
+
+  {{if .Notice}}<p class="banner ok">{{.Notice}}</p>{{end}}
+  {{if .Err}}<p class="banner bad">{{.Err}}</p>{{end}}
+
+  <section>
+    <h2>Model &amp; status</h2>
+    <div class="status-line">
+      <span id="dot" class="dot {{if .BootErr}}error{{else if .Ready}}ready{{end}}"></span>
+      <span id="boot">{{.BootDetail}}</span>
+    </div>
+    <p id="booterr" class="banner bad">{{.BootErr}}</p>
+    <p id="runerr" class="banner bad">{{.RunErr}}</p>
+    <div id="progwrap" class="progress-wrap {{if not .Running}}hidden{{end}}">
+      <div class="progress-bar"><div id="progfill" class="progress-fill"></div></div>
+      <div id="phase" class="phase-text">{{.Phase}}</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Run &amp; report</h2>
+    <p class="lede">Preview does not change the mailbox. Apply moves the selected messages to Trash (never permanent deletion until you empty Trash).</p>
+    <div class="actions">
+      <form method="post" action="/preview" style="margin:0">
+        <button id="preview" type="submit" {{if not .Ready}}disabled{{end}}>Preview</button>
+      </form>
+      <form method="post" action="/apply" style="margin:0; display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center;">
+        <label class="check" style="margin:0"><input type="checkbox" name="confirm" value="yes" required> I understand: selected mail goes to Trash</label>
+        <button id="apply" class="danger" type="submit" {{if not .Ready}}disabled{{end}}>Move to Trash</button>
+      </form>
+    </div>
+
+    {{if .Ran}}
+      <div class="stats">
+        <div class="stat">
+          <div class="num">{{.TotalCount}}</div>
+          <div class="lbl">Scanned</div>
+        </div>
+        <div class="stat drop">
+          <div class="num">{{if eq .Mode "Apply"}}{{.MovedCount}}{{else}}{{.DropCount}}{{end}}</div>
+          <div class="lbl">{{if eq .Mode "Apply"}}Moved to Trash{{else}}To Trash{{end}}</div>
+        </div>
+        <div class="stat keep">
+          <div class="num">{{.KeepCount}}</div>
+          <div class="lbl">Kept</div>
+        </div>
+        <div class="stat warn">
+          <div class="num">{{.ErrCount}}</div>
+          <div class="lbl">Errors / Uncertain</div>
+        </div>
+      </div>
+
+      <p><strong>{{.Summary}}</strong></p>
+
+      {{if .Results}}
+      <div class="filters">
+        <button type="button" class="filter-btn active" data-filter="all">All ({{.TotalCount}})</button>
+        <button type="button" class="filter-btn" data-filter="drop">{{if eq .Mode "Apply"}}Moved{{else}}To Trash{{end}} ({{.DropCount}})</button>
+        <button type="button" class="filter-btn" data-filter="keep">Kept ({{.KeepCount}})</button>
+        <button type="button" class="filter-btn" data-filter="error">Errors ({{.ErrCount}})</button>
+      </div>
+      <div class="table-wrap">
+        <table id="results">
+          <thead><tr><th>Decision</th><th>From</th><th>Subject</th><th>Reason</th></tr></thead>
+          <tbody>
+            {{range .Results}}
+            <tr class="row-{{.Class}}" data-kind="{{.Kind}}">
+              <td><span class="badge {{.Class}}">{{.Label}}</span></td>
+              <td>{{.From}}</td>
+              <td>{{.Subject}}</td>
+              <td>{{.Reason}}</td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+      {{else}}<p class="lede">No messages found in the report.</p>{{end}}
+    {{end}}
+  </section>
+
+  <div class="grid-2">
+    <section>
+      <h2>Mail account</h2>
+      <form method="post" action="/account">
+        <div class="row">
+          <div>
+            <label for="host">Host</label>
+            <input id="host" name="host" type="text" value="{{.Host}}" placeholder="imap.example.com" autocomplete="off" required>
+          </div>
+          <div>
+            <label for="port">Port</label>
+            <input id="port" name="port" type="number" min="1" max="65535" value="{{.Port}}" required>
+          </div>
+        </div>
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" value="{{.Username}}" placeholder="you@example.com" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="{{if .HasPassword}}already saved; leave blank to keep it{{else}}password or app password{{end}}">
+        <div class="actions">
+          <button type="submit">Save</button>
+        </div>
+      </form>
+      <form method="post" action="/account/delete" class="actions">
+        <button class="secondary" type="submit">Delete from disk</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Criterion</h2>
+      <p class="lede">Sent to Laya Multilingual. Default drops spam, noise, clean reports, and error reports older than 48h.</p>
+      <form method="post" action="/criterion">
+        <label for="criterion">When to remove</label>
+        <textarea id="criterion" name="criterion">{{.Criterion}}</textarea>
+        <div class="actions"><button type="submit">Save criterion</button></div>
+      </form>
+    </section>
+  </div>
+
+  <section>
+    <h2>Always trash (rules)</h2>
+    <p class="lede">A subject keyword or exact sender address. These rules skip the model and always move matching mail to Trash.</p>
+    <div class="grid-2">
+      <div>
+        {{if .Keywords}}
+        <ul class="rules">
+          {{range .Keywords}}
+          <li>
+            <span>{{.}}</span>
+            <form method="post" action="/rules/keyword/delete">
+              <input type="hidden" name="value" value="{{.}}">
+              <button class="secondary" type="submit">Remove</button>
+            </form>
+          </li>
+          {{end}}
+        </ul>
+        {{else}}<p class="lede">No keywords.</p>{{end}}
+        <form method="post" action="/rules/keyword">
+          <label for="keyword">Subject keyword</label>
+          <div class="row">
+            <input id="keyword" name="value" type="text" maxlength="200" placeholder="e.g. Wordfence activity">
+            <button type="submit">Add</button>
+          </div>
+        </form>
+      </div>
+      <div>
+        {{if .Senders}}
+        <ul class="rules">
+          {{range .Senders}}
+          <li>
+            <span>{{.}}</span>
+            <form method="post" action="/rules/sender/delete">
+              <input type="hidden" name="value" value="{{.}}">
+              <button class="secondary" type="submit">Remove</button>
+            </form>
+          </li>
+          {{end}}
+        </ul>
+        {{else}}<p class="lede">No addresses.</p>{{end}}
+        <form method="post" action="/rules/sender">
+          <label for="sender">Sender</label>
+          <div class="row">
+            <input id="sender" name="value" type="text" maxlength="200" placeholder="cron@mail.example">
+            <button type="submit">Add</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const preview = document.getElementById("preview");
+const apply = document.getElementById("apply");
+const dot = document.getElementById("dot");
+const boot = document.getElementById("boot");
+const bootErr = document.getElementById("booterr");
+const runErr = document.getElementById("runerr");
+const progWrap = document.getElementById("progwrap");
+const progFill = document.getElementById("progfill");
+const phase = document.getElementById("phase");
+
+async function tick() {
+  try {
+    const res = await fetch("/api/status");
+    const data = await res.json();
+    boot.textContent = data.detail || "";
+    bootErr.textContent = data.error || "";
+    runErr.textContent = data.run_error || "";
+    dot.className = "dot" + (data.error || data.run_error ? " error" : (data.ready ? " ready" : ""));
+    const busy = !data.ready || data.running;
+    preview.disabled = busy;
+    apply.disabled = busy;
+    if (data.running) {
+      progWrap.classList.remove("hidden");
+      const pct = data.total > 0 ? Math.round((data.done / data.total) * 100) : 5;
+      progFill.style.width = pct + "%";
+      phase.textContent = data.total > 0
+        ? (data.done + "/" + data.total + " · " + (data.phase || ""))
+        : (data.phase || "Working...");
+    } else if (data.phase && data.phase !== "Done.") {
+      progWrap.classList.remove("hidden");
+      phase.textContent = data.phase;
+    } else {
+      progWrap.classList.add("hidden");
+    }
+  } catch (e) {}
+}
+tick();
+setInterval(tick, 1500);
+
+document.querySelectorAll(".filter-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    const f = btn.dataset.filter;
+    document.querySelectorAll("#results tbody tr").forEach((tr) => {
+      tr.classList.toggle("hidden", f !== "all" && tr.dataset.kind !== f);
+    });
+  });
+});
+</script>
+</body>
+</html>
