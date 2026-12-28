@@ -283,13 +283,13 @@ func (c *Client) Decide(ctx context.Context, model, state, criterion string, ful
 
 func (c *Client) decideOnce(ctx context.Context, model, state, criterion string, full bool) (string, float64, bool, error) {
 	criteria := map[string]string{
-		"drop": "Spam, marketing, promotions, discounts, newsletters, social alerts, bulk notifications. | Spam, reklame, akcije, popusti, promocije, bilteni, masovne notifikacije.",
-		"keep": "Personal or business email, client messages, invoices, orders, receipts, activations, verification codes, licenses, account/client settings, action requests. | Lični i poslovni mejlovi, klijenti, računi, fakture, porudžbine, aktivacije, kodovi, licence, podešavanja naloga.",
+		"drop": "Spam, cold outreach, marketing, promotions, discounts, newsletters, digests, social media alerts, or low-value bulk notifications.",
+		"keep": "Personal or business mail, client messages, action requests, quotes, contracts, invoices, billing, receipts, payments, bank statements, orders, shipping/tracking, activations, verification/OTP/2FA codes, password resets, software licenses, or client/server/account configuration and credentials.",
 	}
-	instructions := "Decide whether to drop or keep this email. | Odluči da li da obrišeš ili zadržiš mejl."
+	instructions := "Decide whether to drop or keep this email."
 	if !full {
-		criteria["read"] = "Uncertain from sender and subject alone; read body. | Nejasno iz naslova; pročitaj sadržaj."
-		instructions = "Decide from sender and subject whether to drop, keep, or read the body. | Odluči na osnovu pošiljaoca i naslova."
+		criteria["read"] = "Uncertain from sender and subject alone; read the body."
+		instructions = "Decide from sender and subject whether to drop, keep, or read the body."
 	}
 	if crit := strings.TrimSpace(criterion); crit != "" {
 		instructions += " Criterion: " + crit

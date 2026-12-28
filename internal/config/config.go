@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 )
 
-const DefaultCriterion = "Drop spam, marketing, promotional newsletters, social alerts, clean automated reports (cron, Wordfence, backup, certbot), and error reports older than 48h. Keep personal and business mail, invoices/bills, orders, activations, verification codes, licenses, account/client settings, and recent (<48h) report errors. | Ukloni spam, reklame, promocije, biltene, čiste automatske izveštaje i greške starije od 48h. Sačuvaj lične i poslovne mejlove, račune/fakture, porudžbine, aktivacije, kodove, licence, podešavanja naloga i sveže greške (<48h)."
+const DefaultCriterion = "Drop spam, cold outreach, marketing emails, promotional offers, discounts, newsletters, digests, social media alerts, low-value automated notifications, clean automated reports (cron, Wordfence, backup, certbot, logwatch), and automated error reports older than 48 hours. Keep all personal and business correspondence from real people, client or colleague messages, action requests, quotes, contracts, invoices, billing notices, receipts, payment confirmations, bank statements, orders, shipping or tracking updates, account activations, verification/OTP/2FA codes, password resets, software licenses, and client, server, or account configuration details and credentials. Also keep recent automated reports (under 48 hours old) if they contain an error, warning, or failure. When uncertain, keep the message."
 
 type Config struct {
 	IMAP            IMAP     `json:"imap"`
